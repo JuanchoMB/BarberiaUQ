@@ -8,7 +8,9 @@ group = 'co.edu.uniquindio'
 version = '0.0.1-SNAPSHOT'
 
 java {
-    toolchain { languageVersion = JavaLanguageVersion.of(21) }
+    toolchain {
+        languageVersion = JavaLanguageVersion.of(21)
+    }
 }
 
 repositories {
@@ -21,10 +23,6 @@ dependencies {
     implementation 'org.springframework.boot:spring-boot-starter-validation'
     implementation 'org.springdoc:springdoc-openapi-starter-webmvc-ui:2.5.0'
 
-
-
-
-
     compileOnly 'org.projectlombok:lombok'
     annotationProcessor 'org.projectlombok:lombok'
 
@@ -35,4 +33,33 @@ dependencies {
 
 tasks.withType(Test).configureEach {
     useJUnitPlatform()
+}
+
+///////////////////////////////////////////////////////////
+// 🚀 Configuración para ejecutar frontend y backend juntos
+///////////////////////////////////////////////////////////
+
+// 1️⃣ Tarea para ejecutar el frontend (React) automáticamente
+task startFrontend(type: Exec) {
+    workingDir "$projectDir/frontend"
+    commandLine "cmd", "/c", "npm start"
+}
+
+// 2️⃣ (Opcional) Si luego quieres copiar el build del frontend
+//     para empaquetar el proyecto en un solo JAR
+task copyFrontend(type: Copy) {
+    dependsOn ":frontendBuild"
+    from("$projectDir/frontend/build")
+    into("$projectDir/src/main/resources/static")
+}
+
+// 3️⃣ Tarea auxiliar para construir el frontend (npm run build)
+task frontendBuild(type: Exec) {
+    workingDir "$projectDir/frontend"
+    commandLine "cmd", "/c", "npm run build"
+}
+
+// 4️⃣ Asociamos las tareas
+bootRun {
+    dependsOn startFrontend
 }
